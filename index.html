@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Centered</title>
+<meta name="description" content="Centered helps you track your card collection and pre-grade cards to decide which are worth grading.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a5cff'/%3E%3Crect x='9' y='6' width='14' height='20' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--panel:#151922;--line:#232a38;--text:#eef1f7;--muted:#8b95a9;--accent:#7a5cff;--up:#2fd68a;--dn:#ff5c6c;--label:#f4efe4;--ink:#1a1a1a;color-scheme:dark;--f:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 var(--f);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;gap:12px;align-items:center;max-width:680px;margin:0 auto}
+.brand{font:700 22px var(--f);display:flex;align-items:center;gap:8px;flex:1}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.logo i{width:10px;height:15px;border:2px solid #fff;border-radius:2px}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:8px 14px;width:150px}
+main{max-width:680px;margin:0 auto;padding:0 16px}
+.hero{padding:8px 0 4px}.hero small{color:var(--muted)}
+.big{font:700 40px/1.1 var(--f);letter-spacing:-.02em}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.chart{margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chart svg{display:block;width:100%;height:110px}
+.pill{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;font-size:14px}
+.pill.up{background:#2fd68a26;color:var(--up)}.pill.dn{background:#ff5c6c26;color:var(--dn)}
+.rng{display:flex;gap:6px;margin:10px 0}.rng button{flex:1;background:none;border:0;border-radius:8px;padding:6px;color:var(--muted);cursor:pointer;font-weight:500}
+.rng button[aria-pressed="true"]{background:var(--panel);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;background:none;border:0;border-radius:8px;padding:7px;color:var(--muted);cursor:pointer;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.bar2{display:flex;gap:8px;align-items:center;margin-bottom:12px}.bar2 .in{margin:0;width:auto;flex:1}
+.bar2 button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--muted);cursor:pointer}
+.bar2 button[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.ctile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:left;cursor:pointer;width:100%}
+.ctile .th{width:100%;height:auto;aspect-ratio:5/7;border-radius:6px;font-size:28px}
+.ctile b{display:block;margin-top:6px}.ctile small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qb{position:absolute;top:10px;right:10px;background:#000b;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--muted);font-size:13px}
+.stats b{display:block;font:700 18px var(--f);color:var(--text)}
+h2.s{font:700 18px var(--f);margin:20px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2.s button{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}
+.chips button{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{display:grid;gap:8px}
+.row-i{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:left;width:100%;cursor:pointer}
+.th{flex:none;width:44px;height:62px;border-radius:5px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font:700 20px var(--f)}
+.mid{flex:1;min-width:0}.mid b,.mid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mid small{color:var(--muted);font-size:13px}
+.rt{text-align:right}.rt b{display:block}
+.chg{font-size:13px;font-weight:500}.chg.up{color:var(--up)}.chg.dn{color:var(--dn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%}
+.tile .th{width:100%;height:auto;aspect-ratio:5/7;border-radius:0;font-size:36px}
+.slab{display:flex;background:var(--label);color:var(--ink);border-top:3px solid var(--accent)}
+.slab .t{flex:1;min-width:0;padding:6px 8px}.slab b{display:block;font:700 14px/1.15 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slab small{display:block;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slab .g{font:700 26px/1 var(--f);padding:6px 10px;border-left:1px solid #0002;display:grid;place-items:center;color:var(--accent)}
+.empty{color:var(--muted);padding:32px 0;text-align:center}
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+#nav button{flex:1;max-width:160px;background:none;border:0;color:var(--muted);cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:12px;padding:4px}
+#nav button[aria-pressed="true"]{color:var(--accent)}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fab{position:fixed;right:max(16px,calc(50% - 324px));bottom:calc(82px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;border:0;font-size:30px;line-height:1;cursor:pointer;z-index:6;box-shadow:0 6px 18px #0008}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+.in{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;display:block;width:100%;margin-top:4px}
+#scrim{position:fixed;inset:0;background:#000a;display:none;z-index:9}#scrim.on{display:block}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#panel h2{font:700 24px var(--f);margin:0 0 12px}
+h3{font:700 17px var(--f);margin:20px 0 8px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-size:14px;color:var(--muted)}
+label.ck{display:flex;gap:8px;align-items:center;margin:4px 0}
+.drop{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px 10px;text-align:center;color:var(--muted);position:relative;cursor:pointer}
+.drop input,.rep input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.rep{position:relative;display:inline-block;margin-top:6px;font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.meas{position:relative;line-height:0;user-select:none}.meas img{width:100%;display:block;border-radius:6px}
+.ln{position:absolute;touch-action:none;z-index:2}
+.ln.v{top:0;bottom:0;width:24px;margin-left:-12px;cursor:ew-resize}.ln.h{left:0;right:0;height:24px;margin-top:-12px;cursor:ns-resize}
+.ln::after{content:'';position:absolute;background:var(--c)}
+.ln.v::after{left:11px;width:2px;top:0;bottom:0}.ln.h::after{top:11px;height:2px;left:0;right:0}
+.o{--c:#ff4d5a}.i{--c:#35c7e8}
+.cen{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.cen input[type=range]{width:100%;accent-color:var(--accent)}
+.res{background:var(--label);color:var(--ink);border-top:4px solid var(--accent);border-radius:8px;padding:12px;display:flex;gap:14px;align-items:center;margin-top:20px}
+.res .bg{font:700 42px/1 var(--f);color:var(--accent);white-space:nowrap}.res p{margin:0;font-size:14px}
+.bars{margin-top:10px;display:grid;gap:5px;font-size:14px}
+.bar{display:grid;grid-template-columns:120px 1fr 24px;gap:8px;align-items:center;color:var(--muted)}
+.bar span{height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:block}.bar span i{display:block;height:100%;background:var(--up)}
+.bar.lim span i{background:var(--dn)}.bar.lim{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}.note a{color:var(--accent)}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.actions .sp{flex:1}
+textarea{width:100%;height:240px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.4 monospace}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo"><i></i></span>Centered</div><input class="search" id="q" type="search" placeholder="Search" aria-label="Search"></header>
+<main id="main"></main>
+<button id="fab" aria-label="Add">+</button>
+<nav id="nav" aria-label="Main"></nav>
+<div id="scrim"><aside id="panel" role="dialog" aria-modal="true"></aside></div>
+<script>
+const KEY='centered-v1';
+const CORNER=[[10,'Sharp'],[9,'Faint whitening'],[8,'Light wear'],[6,'Moderate wear'],[4,'Heavy wear']];
+const EDGE=[[10,'Clean'],[9,'Tiny chips'],[8,'Light whitening'],[6,'Visible whitening'],[4,'Heavy chipping']];
+const SURF=[[10,'Clean'],[9,'Faint print line'],[8,'Light scratch'],[6,'Several scratches'],[5,'Heavy scratching']];
+const DEF=[['crease','Crease or fold',4],['bend','Bend or ding in the card body',5],['dent','Indentation or dent',6],['stain','Staining or discoloration',7],['ink','Ink or print spot on the art',8]];
+const KINDS=['Single card','Elite Trainer Box','Booster box','Booster bundle','Booster pack','Tin','Collection box','Other sealed'];
+const GT=[['all','All'],['none','Not graded'],['10','PSA 10'],['9','PSA 9'],['low','PSA 8 or lower']];
+const LN={oL:3,oR:97,oT:2,oB:98,iL:11,iR:89,iT:9,iB:91};
+const NAV=[['port','Portfolio','<path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/>'],['coll','Collection','<rect x="4" y="6" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/>'],['grade','Pre-grade','<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="10"/>'],['acct','Account','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $f=n=>n===''||n==null||isNaN(n)?'–':(n<0?'-':'')+'$'+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>v===''||v==null?null:Number(v);
+const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:KINDS[0],name:'',set:'',img:'',apiId:'',added:Date.now(),qty:1,paid:'',price:'',p9:'',p10:'',fee:'',hist:[],
+  f:{lr:50,tb:50,ln:{...LN}},b:{lr:50,tb:50,ln:{...LN}},c:[10,10,10,10],ef:10,eb:10,sf:10,sb:10,d:{},graded:false});
+function norm(c){const b=blank(),o={...b,...c,f:{...b.f,...c.f},b:{...b.b,...c.b}};
+  o.f.ln={...LN,...(c.f&&c.f.ln)};o.b.ln={...LN,...(c.b&&c.b.ln)};
+  if(c.e!=null&&c.ef==null)o.ef=o.eb=c.e;if(c.s!=null&&c.sf==null)o.sf=o.sb=c.s;return o}
+function load(){for(const k of [KEY]){try{const r=JSON.parse(localStorage.getItem(k));if(Array.isArray(r))return r.map(norm)}catch(e){}}
+  return []}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(cards))}catch(e){}};
+let cards=load(),view='port',gf='all',kf='all',q='',draft=null,ed='',tmp={},tmpB={},delArm=false,IMG={};
+
+/* plans: free = 25 adds/day, no pre-grade; collection ($25/year) = unlimited adds, no pre-grade; full ($40/year) = unlimited adds + pre-grade.
+   A plan belongs to an account (its email) and lasts 365 days. Plan records live in this browser only. */
+const LIM=25,PAY_25='',PAY_40='',TOKEN_25='',TOKEN_40='';
+/* Free-access codes: add lines like 'sha256-hash':'full', or 'sha256-hash':'collection', (make them with make-code.html on your own computer, never on the site) */
+const GRANTS={
+};
+const UK='centered-usage',PRO='centered-plans',PEND='centered-pending';
+let plan='free';
+try{const u=new URLSearchParams(location.search).get('unlock');
+  if(u){const pl=TOKEN_40&&u===TOKEN_40?'full':TOKEN_25&&u===TOKEN_25?'collection':null;if(pl)localStorage.setItem(PEND,pl);history.replaceState(null,'',location.pathname)}}catch(e){}
+const plansMap=()=>{try{return JSON.parse(localStorage.getItem(PRO))||{}}catch(e){return {}}};
+const setMap=m=>{try{localStorage.setItem(PRO,JSON.stringify(m))}catch(e){}};
+const rec=()=>profile&&profile.email?plansMap()[profile.email.toLowerCase()]:null;
+const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+function refreshPlan(){const r=rec();plan=authed&&r&&Date.now()<r.until&&(r.plan==='full'||r.plan==='collection')?r.plan:'free'}
+function grantPlan(p){
+  if(!authed||!profile)return 'noauth';
+  const m=plansMap(),k=profile.email.toLowerCase(),r=m[k];
+  if(r&&Date.now()<r.until&&(r.plan==='full'||r.plan===p))return 'active';
+  m[k]={plan:p,until:Date.now()+365*864e5};setMap(m);refreshPlan();return 'ok';
+}
+function applyPending(){
+  let p=null;try{p=localStorage.getItem(PEND)}catch(e){}
+  if(!p||!authed)return;
+  const r=grantPlan(p);try{localStorage.removeItem(PEND)}catch(e){}
+  pmsg=r==='ok'?'Payment recognized. Your plan is active until '+fmtDate(rec().until)+'.':'Your plan is already active, so there’s no need to pay again.';
+}
+const dayKey=()=>new Date().toLocaleDateString('en-CA');
+const used=k=>{try{const u=JSON.parse(localStorage.getItem(k));return u&&u.d===dayKey()?u.n:0}catch(e){return 0}};
+const bump=k=>{try{localStorage.setItem(k,JSON.stringify({d:dayKey(),n:used(k)+1}))}catch(e){}};
+const left=()=>plan==='free'?Math.max(0,LIM-used(UK)):Infinity;
+const canGrade=()=>plan==='full';
+const payBtn=n=>{const u=n===25?PAY_25:PAY_40,t=n===25?'$25/year · Unlimited collection':'$40/year · Collection + pre-grade';
+  if(!authed||!profile)return `<button class="btn" data-v="acct">Sign in to buy $${n}/year</button>`;
+  if(!/^https:\/\//.test(u))return `<button class="btn" disabled>${t} (not set up)</button>`;
+  const link=u+(u.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(profile.email);
+  return `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">${t}</a>`};
+function upsell(kind){
+  const g=kind==='grade';ed='upgrade';draft=null;
+  $('#panel').innerHTML=`<h2>${g?'Pre-grade is locked':'Daily limit reached'}</h2><p>${g?`Pre-grade is part of the $40 plan, which also includes unlimited collection and portfolio adds.`:`The free plan lets you add ${LIM} items a day. Your count resets tomorrow, or you can upgrade for unlimited adds.`} Plans last one year, and you need an account to buy one.</p><div class="actions">${g?payBtn(40):payBtn(25)+payBtn(40)}<button class="btn ghost" id="cancel">Close</button></div>`;
+  $('#scrim').classList.add('on');
+}
+function planBlock(){
+  const r=rec(),names={free:'Free plan',collection:'Unlimited collection',full:'Full access'};
+  const expired=r&&plan==='free'&&authed&&Date.now()>=r.until;
+  let pend=null;try{pend=localStorage.getItem(PEND)}catch(e){}
+  const info=plan==='free'?`${left()} of ${LIM} adds left today. Resets at midnight. Pre-grade isn’t included.${expired?` Your last plan ended ${fmtDate(r.until)}.`:''}${authed?'':' Sign in or create an account to buy a plan.'}`
+    :`${plan==='collection'?'Unlimited adds. Pre-grade is included in the $40 plan.':'Unlimited adds and pre-grades.'} Active until ${fmtDate(r.until)}.`;
+  const up=plan==='full'?'':`<p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap">${plan==='free'?payBtn(25):''}${payBtn(40)}</p>`;
+  return `<div class="chart" style="margin-top:0"><b>${names[plan]}</b><div class="note">${info}</div>${pend&&!authed?'<p class="note">You have a payment waiting. Sign in or create the account you paid with to activate it.</p>':''}${up}<label class="f" style="margin-top:12px">Have a code?<span style="display:flex;gap:8px"><input class="in" id="rc" type="text" autocomplete="off" placeholder="CTR-XXXX-XXXX-XXXX" style="margin-top:4px"><button class="btn ghost" id="rcb" style="margin-top:4px">Redeem</button></span></label><div class="note" id="rcm"></div></div>`;
+}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim().toUpperCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function redeem(){
+  const c=$('#rc').value;if(!c.trim())return;
+  if(!authed){$('#rcm').textContent='Sign in or create an account first.';return}
+  let h;try{h=await sha(c)}catch(e){$('#rcm').textContent='This browser can’t check codes.';return}
+  const g=GRANTS[h];
+  if(g==='full'||g==='collection'){const r=grantPlan(g);pmsg=r==='ok'?'Code accepted. Your plan is active until '+fmtDate(rec().until)+'.':'Your plan is already active.';render()}
+  else $('#rcm').textContent='That code isn’t valid.';
+}
+const PK='centered-profile';
+let profile=null;try{profile=JSON.parse(localStorage.getItem(PK))}catch(e){}
+let pmsg='';
+let authed=false;try{authed=!!(profile&&profile.hash)&&sessionStorage.getItem('centered-auth')==='1'}catch(e){}
+/* photos: IndexedDB */
+const DB=new Promise(r=>{try{const o=indexedDB.open('centered',1);o.onupgradeneeded=()=>o.result.createObjectStore('img');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
+async function idb(mode,k,v){const d=await DB;if(!d)return null;return new Promise(r=>{try{const s=d.transaction('img',mode==='get'?'readonly':'readwrite').objectStore('img');const t=mode==='get'?s.get(k):mode==='put'?s.put(v,k):s.delete(k);t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)}catch(e){r(null)}})}
+(async()=>{await 0;for(const c of cards)for(const s of['f','b']){   // wait for the rest of the script to load before the first draw
+  const b=await idb('get',c.id+'-'+s);if(b)IMG[c.id+'-'+s]=URL.createObjectURL(b)}render()})();
+
+/* grading model */
+const worst=p=>Math.max(p.lr,100-p.lr,p.tb,100-p.tb);
+const fcap=w=>w<=55?10:w<=60?9:w<=65?8:w<=70?7:w<=80?6:w<=85?5:w<=90?3:2;
+const bcap=w=>w<=75?10:w<=90?9:5;
+const FT={10:55,9:60,8:65,7:70,6:80,5:85,3:90},BT={10:75,9:90};
+function calc(c){
+  const fw=worst(c.f),bw=worst(c.b),fc=fcap(fw),bc=bcap(bw);
+  const dc=Math.min(10,...DEF.filter(x=>c.d[x[0]]).map(x=>x[2]));
+  const parts=[['Front centering',fc],['Back centering',bc],['Corners',Math.min(...c.c)],['Edges',Math.min(c.ef,c.eb)],['Surface',Math.min(c.sf,c.sb)]];
+  if(dc<10)parts.push(['Defects',dc]);
+  const g=Math.min(...parts.map(p=>p[1])),risk=[];
+  if(fc===g&&FT[fc]&&FT[fc]-fw<2)risk.push('Front centering is within 2 points of dropping a grade.');
+  if(bc===g&&BT[bc]&&BT[bc]-bw<2)risk.push('Back centering is within 2 points of dropping a grade.');
+  return{g,parts,lim:parts.filter(p=>p[1]===g).map(p=>p[0]),risk};
+}
+const match=c=>!q||(c.name+' '+c.set).toLowerCase().includes(q);
+const gshown=c=>gf==='all'||(gf==='none'?!c.graded:c.graded&&(gf==='low'?calc(c).g<=8:calc(c).g===+gf));
+const value=c=>{const p=num(c.price);return p==null?0:(Number(c.qty)||0)*p};
+
+/* views */
+function render(){
+  applyPending();refreshPlan();
+  $('#nav').innerHTML=NAV.map(n=>`<button data-v="${n[0]}" aria-pressed="${view===n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
+  $('#q').style.display=view==='coll'||view==='grade'?'':'none';$('#fab').style.display=view==='acct'?'none':'';
+  $('#main').innerHTML=view==='port'?portView():view==='coll'?collView():view==='grade'?gradeView():acctView();
+}
+function series(){
+  const ds=[...new Set(cards.flatMap(c=>c.hist.map(h=>h.d)))].sort();
+  return ds.map(d=>[d,cards.reduce((t,c)=>{const h=c.hist.filter(x=>x.d<=d);return t+(h.length?(Number(c.qty)||0)*h[h.length-1].p:0)},0)]);
+}
+function chart(s){
+  if(s.length<2)return `<p class="empty" style="padding:24px 0">Save a market price on two different days to see your value over time.</p>`;
+  const v=s.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),sp=hi-lo||1;
+  const pts=v.map((y,i)=>`${(i*300/(v.length-1)).toFixed(1)},${(80-(y-lo)/sp*70).toFixed(1)}`);
+  return `<svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Portfolio value over time"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><polygon points="0,90 ${pts.join(' ')} 300,90" fill="url(#gr)"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function rowH(c){
+  const qy=Number(c.qty)||0,pr=num(c.price),h=c.hist,u=c.img||IMG[c.id+'-f'];let ch='';
+  if(h.length>1){const a=h[h.length-2].p,b=h[h.length-1].p;if(a){const p=(b-a)/a*100;ch=`<span class="chg ${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(1)}%</span>`}}
+  return `<button class="row-i" data-id="${c.id}"><div class="th"${u?` style="background-image:url('${u}')"`:''}>${u?'':esc((c.name||'?')[0].toUpperCase())}</div><div class="mid"><b>${esc(c.name||'Untitled')}</b><small>${esc(c.set||c.kind)}${qy>1?' · ×'+qy:''}</small></div><div class="rt"><b>${pr==null?'–':$f(qy*pr)}</b>${ch}</div></button>`;
+}
+function change(c){const h=c.hist;if(h.length<2)return null;const a=h[h.length-2].p,b=h[h.length-1].p;return{d:(Number(c.qty)||0)*(b-a),p:a?(b-a)/a*100:null,date:h[h.length-1].d}}
+let range='1m',cview='list',csort='value';
+const RANGES=[['1w','1W',7],['1m','1M',30],['3m','3M',90],['all','All',0]];
+const tileH=c=>{const u=c.img||IMG[c.id+'-f'],pr=num(c.price),qy=Number(c.qty)||0;
+  return `<button class="ctile" data-id="${c.id}"><div class="th"${u?` style="background-image:url('${u}')"`:''}>${u?'':esc((c.name||'?')[0].toUpperCase())}</div>${qy>1?`<span class="qb">×${qy}</span>`:''}<b>${pr==null?'–':$f(qy*pr)}</b><small>${esc(c.name||'Untitled')}</small></button>`};
+function portView(){
+  const val=cards.reduce((t,c)=>t+value(c),0),today=new Date().toISOString().slice(0,10),R=RANGES.find(r=>r[0]===range);
+  let sr=series();if(R[2]){const cut=Date.now()-R[2]*864e5;sr=sr.filter(p=>new Date(p[0]).getTime()>=cut)}
+  // change over the range compares each item with its own price at the start, so items added later don't count as a jump
+  const cutD=R[2]?new Date(Date.now()-R[2]*864e5).toISOString().slice(0,10):'0000-00-00';let d0=0,b0=0;
+  cards.forEach(c=>{const h=c.hist,cur=num(c.price);if(!h.length||cur==null)return;const before=h.filter(x=>x.d<=cutD),base=(before.length?before[before.length-1]:h[0]).p,q=Number(c.qty)||0;d0+=q*(cur-base);b0+=q*base});
+  const d=cards.some(c=>c.hist.length>1)?d0:null,pc=b0?d0/b0*100:0;
+  let top=null,has=false;cards.forEach(c=>{const x=change(c);if(!x)return;has=true;if(x.p!=null&&(!top||x.p>top.x.p))top={c,x}});
+  const pill=d==null?'<small>Save market prices on two different days to see your gains and losses.</small>':`<span class="pill ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${$f(Math.abs(d))} · ${Math.abs(pc).toFixed(2)}%</span> <small>${R[0]==='all'?'all time':'past '+R[1]}</small>`;
+  const best=top&&top.x.p>0?`<h2 class="s">Top gainer${top.x.date===today?' today':''}</h2><div class="list">${rowH(top.c)}</div>`:has?'<p class="note">No items are up right now.</p>':'';
+  return `<div class="hero"><small>${authed&&profile&&profile.name?'Hi, '+esc(profile.name)+' · ':''}Portfolio value</small><div class="big">${$f(val)}</div><div>${pill}</div></div>
+  <div class="chart" style="margin-top:12px">${chart(sr)}</div><div class="rng">${RANGES.map(r=>`<button data-r="${r[0]}" aria-pressed="${range===r[0]}">${r[1]}</button>`).join('')}</div>${best}${cards.length?'':'<div class="empty"><p>Your collection is empty.</p><button class="btn" id="first">Add your first card</button></div>'}`;
+}
+function collView(){
+  const chg=c=>{const x=change(c);return x&&x.p!=null?x.p:-1e9};
+  const list=cards.filter(c=>match(c)&&(kf==='all'||(kf==='card')===(c.kind===KINDS[0]))).sort(csort==='name'?(a,b)=>(a.name||'').localeCompare(b.name||''):csort==='chg'?(a,b)=>chg(b)-chg(a):csort==='new'?(a,b)=>(b.added||0)-(a.added||0):(a,b)=>value(b)-value(a));
+  const tot=list.reduce((t,c)=>t+value(c),0),n=list.reduce((t,c)=>t+(Number(c.qty)||0),0);
+  const body=!list.length?'<p class="empty">Nothing here yet. Tap + to add an item.</p>':cview==='grid'?`<div class="cgrid">${list.map(tileH).join('')}</div>`:`<div class="list">${list.map(rowH).join('')}</div>`;
+  return `<div class="hero"><small>${n} item${n===1?'':'s'}</small><div class="big" style="font-size:32px">${$f(tot)}</div></div>
+  <div class="seg" style="margin-top:12px">${[['all','All'],['card','Cards'],['sealed','Sealed']].map(k=>`<button data-k="${k[0]}" aria-pressed="${kf===k[0]}">${k[1]}</button>`).join('')}</div>
+  <div class="bar2"><select class="in" id="srt" aria-label="Sort">${[['value','Value: high to low'],['chg','Biggest gain'],['name','Name'],['new','Recently added']].map(o=>`<option value="${o[0]}"${csort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button data-vw="list" aria-pressed="${cview==='list'}" aria-label="List view">☰</button><button data-vw="grid" aria-pressed="${cview==='grid'}" aria-label="Grid view">▦</button></div>
+  ${body}
+  <p style="text-align:center;margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="rp">Update prices</button><button class="btn ghost" id="xl">Copy for Excel</button></p><p class="note" id="rps" style="text-align:center">${lastP()?`Prices update automatically once a day. Last update: ${esc(lastP())}.`:'Prices update automatically once a day when you open the app.'}</p>`;
+}
+function lockedGrade(){return `<div class="hero" style="text-align:center;padding:48px 0"><div class="big" style="font-size:26px">Pre-grade is part of the $40 plan</div><p class="note" style="max-width:380px;margin:10px auto 16px">Measure centering from your photos and get a PSA estimate, plus unlimited collection and portfolio adds.</p>${payBtn(40)}</div>`}
+function gradeView(){
+  if(!canGrade())return lockedGrade();
+  const list=cards.filter(c=>c.kind===KINDS[0]&&match(c)&&gshown(c));
+  return `<div class="chips">${GT.map(t=>`<button data-g="${t[0]}" aria-pressed="${gf===t[0]}">${t[1]}</button>`).join('')}</div><div class="grid">`+(list.length?list.map(c=>{
+    const u=IMG[c.id+'-f']||c.img;
+    return `<button class="tile" data-id="${c.id}"><div class="th"${u?` style="background-image:url('${u}')"`:''}>${u?'':esc((c.name||'?')[0].toUpperCase())}</div><div class="slab"><div class="t"><b>${esc(c.name||'Untitled card')}</b><small>${esc(c.set||'No set')}</small></div><div class="g">${c.graded?calc(c).g:'–'}</div></div></button>`}).join(''):'<p class="empty" style="grid-column:1/-1">No cards here yet. Tap + to pre-grade a card.</p>')+'</div>';
+}
+
+/* account: email + password, stored on this device only (password kept as a salted PBKDF2 hash) */
+const pv=k=>esc((profile&&profile[k])||'');
+const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const msg=t=>{const m=$('#pm');if(m)m.textContent=t};
+const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
+async function pwHash(pw,saltHex){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const salt=Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16)));
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},key,256));
+}
+const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(profile))}catch(e){}};
+const setAuth=v=>{authed=v;try{v?sessionStorage.setItem('centered-auth','1'):sessionStorage.removeItem('centered-auth')}catch(e){}};
+function acctView(){
+  const p=profile,legacy=p&&!p.hash;
+  const pwf=(l,id)=>`<label class="f">${l}<input class="in" id="${id}" type="password" autocomplete="new-password"></label>`;
+  const fields=`<label class="f">Display name<input class="in" id="pn" type="text" maxlength="40" value="${pv('name')}"></label>
+  <label class="f">Username (optional)<input class="in" id="pu" type="text" maxlength="30" value="${pv('user')}"></label>
+  <label class="f">Email<input class="in" id="pe" type="email" value="${pv('email')}"></label>
+  <label class="f">Favorite card game (optional)<input class="in" id="pg" type="text" maxlength="40" value="${pv('game')}"></label>`;
+  let body;
+  if(!p||legacy){
+    body=`<div class="hero"><div class="big" style="font-size:26px">${legacy?'Add a password':'Create your account'}</div><small>An email and password are required to save your account.</small></div>
+    <div class="list" style="margin-top:12px">${fields}${pwf('Password (8 or more characters)','pp')}${pwf('Confirm password','pp2')}</div>
+    <div class="actions"><button class="btn" id="pcreate">${legacy?'Save account':'Create account'}</button></div>`;
+  }else if(!authed){
+    body=`<div class="hero"><div class="big" style="font-size:26px">Sign in</div><small>Enter the email and password you used to create your account.</small></div>
+    <div class="list" style="margin-top:12px"><label class="f">Email<input class="in" id="si-e" type="email" autocomplete="username"></label>
+    <label class="f">Password<input class="in" id="si-p" type="password" autocomplete="current-password"></label></div>
+    <div class="actions"><button class="btn" id="psignin">Sign in</button><button class="btn ghost" id="pforgot">Forgot password? Reset account</button></div>`;
+  }else{
+    body=`<div class="hero" style="display:flex;gap:14px;align-items:center"><div class="th" style="width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px">${esc((p.name||'?')[0].toUpperCase())}</div><div><div class="big" style="font-size:24px">${pv('name')}</div><small>${pv('email')}</small></div></div>
+    <div class="list" style="margin-top:12px">${fields}${pwf('New password (leave blank to keep)','pp')}${pwf('Confirm new password','pp2')}</div>
+    <div class="actions"><button class="btn" id="psave">Save changes</button><button class="btn ghost" id="pout">Sign out</button><button class="btn ghost" id="pdel">Delete account</button></div>`;
+  }
+  return planBlock()+body+`<p class="note" id="pm">${esc(pmsg)}</p>
+  <p class="note">Your account is saved only in this browser. The password is stored scrambled on this device, can’t be recovered if you forget it, and doesn’t sync to other devices. Use a password you don’t use anywhere else. Sign-in that works across devices would need a server.</p>`;
+}
+async function createAccount(){
+  const n=$('#pn').value.trim(),em=$('#pe').value.trim(),pw=$('#pp').value;
+  if(!n)return msg('Enter a display name.');
+  if(!EMAIL.test(em))return msg('Enter a valid email address.');
+  if(pw.length<8)return msg('Use a password with at least 8 characters.');
+  if(pw!==$('#pp2').value)return msg('The passwords don’t match.');
+  try{const salt=newSalt();profile={name:n,user:$('#pu').value.trim(),email:em,game:$('#pg').value.trim(),salt,hash:await pwHash(pw,salt)}}
+  catch(e){return msg('This browser can’t secure a password. Try a current browser over https.')}
+  saveP();setAuth(true);pmsg='Account created.';render();
+}
+async function signIn(){
+  const em=$('#si-e').value.trim(),pw=$('#si-p').value;
+  if(!em||!pw)return msg('Enter your email and password.');
+  let h;try{h=await pwHash(pw,profile.salt)}catch(e){return msg('This browser can’t check passwords.')}
+  if(em.toLowerCase()!==profile.email.toLowerCase()||h!==profile.hash)return msg('That email or password isn’t right.');
+  setAuth(true);pmsg='';render();
+}
+async function saveProfile(){
+  const n=$('#pn').value.trim(),em=$('#pe').value.trim(),pw=$('#pp').value;
+  if(!n)return msg('Enter a display name.');
+  if(!EMAIL.test(em))return msg('Enter a valid email address.');
+  const next={...profile,name:n,user:$('#pu').value.trim(),email:em,game:$('#pg').value.trim()};
+  if(pw||$('#pp2').value){
+    if(pw.length<8)return msg('Use a password with at least 8 characters.');
+    if(pw!==$('#pp2').value)return msg('The passwords don’t match.');
+    try{next.salt=newSalt();next.hash=await pwHash(pw,next.salt)}catch(e){return msg('This browser can’t secure a password.')}
+  }
+  {const m=plansMap(),o=(profile.email||'').toLowerCase(),nk=em.toLowerCase();if(o!==nk&&m[o]){m[nk]=m[o];delete m[o];setMap(m)}}
+  profile=next;saveP();pmsg='Saved.';render();
+}
+function signOut(){setAuth(false);pmsg='Signed out.';render()}
+let pdArm=false;
+function delProfile(b){
+  if(!pdArm){pdArm=true;b.textContent=b.id==='pforgot'?'Confirm reset':'Confirm delete';return}
+  pdArm=false;profile=null;setAuth(false);try{localStorage.removeItem(PK)}catch(e){}pmsg='Account removed.';render();
+}
+/* editor */
+const get=k=>{const p=k.split('.');return p.length===1?draft[k]:draft[p[0]][p[1]]};
+const put=(k,v)=>{const p=k.split('.');p.length===1?draft[k]=v:draft[p[0]][p[1]]=v};
+const sel=(k,o,v)=>`<select class="in" data-k="${k}">${o.map(x=>`<option value="${x[0]}"${x[0]===v?' selected':''}>${x[1]} (${x[0]})</option>`).join('')}</select>`;
+const money=(k,l)=>`<label class="f">${l}<input class="in" type="number" min="0" step="0.01" data-m="1" data-k="${k}" value="${draft[k]}"></label>`;
+const txt=(k,l)=>`<label class="f">${l}<input class="in" type="text" data-k="${k}" value="${esc(draft[k])}"></label>`;
+function open(c,mode){draft=JSON.parse(JSON.stringify(c));tmp={};tmpB={};ed=mode;delArm=false;mode==='grade'?gradePanel():trackPanel();$('#scrim').classList.add('on')}
+function close(){stopCam();$('#scrim').classList.remove('on');draft=null;ed=''}
+function commit(gnew){
+  const p=draft.price,h=draft.hist,t=new Date().toISOString().slice(0,10);
+  if(p!==''){if(h.length&&h[h.length-1].d===t)h[h.length-1].p=p;else if(!h.length||h[h.length-1].p!==p)h.push({d:t,p})}
+  const i=cards.findIndex(c=>c.id===draft.id);
+  if(i<0){if(left()===0){upsell('add');return}bump(UK)}
+  i<0?cards.unshift(draft):cards[i]=draft;
+  Object.keys(tmpB).forEach(s=>{idb('put',draft.id+'-'+s,tmpB[s]);IMG[draft.id+'-'+s]=tmp[s]});
+  persist();close();render();
+}
+const delBtn=()=>cards.some(x=>x.id===draft.id)?'<button class="btn ghost" id="del">Delete</button>':'';
+function meas(s){
+  const u=tmp[s]||IMG[draft.id+'-'+s],l=draft[s].ln,nm=s==='f'?'front':'back';
+  const file=`<input type="file" accept="image/*" data-img="${s}" aria-label="Upload ${nm} photo">`;
+  if(!u)return `<div class="drop">Upload the ${nm} photo to measure centering${file}</div>`;
+  const L=(k,t)=>`<div class="ln ${t} ${k[0]}" data-ln="${k}" style="${t==='v'?'left':'top'}:${l[k]}%"></div>`;
+  return `<div class="meas" data-s="${s}"><img src="${u}" alt="${nm} of the card">${['oL','oR','iL','iR'].map(k=>L(k,'v')).join('')}${['oT','oB','iT','iB'].map(k=>L(k,'h')).join('')}</div><span class="rep">Replace photo${file}</span><div class="note">${esc(draft[s].note||'')}</div>`;
+}
+function gradePanel(){
+  const d=draft;
+  $('#panel').innerHTML=`<h2>${d.name?esc(d.name):'New card'}</h2>
+  <div class="r2">${txt('name','Card name')}${txt('set','Set and number')}</div>
+  <h3>Centering</h3>
+  <p class="note" style="margin-top:0">Shoot flat and straight-on in even light, on a plain surface with a little space around the card, and the lines are placed for you. Drag the red lines to the card’s outer edges and the blue lines to the edge of the artwork border. The sliders fine-tune the result.</p>
+  ${['f','b'].map(s=>`<div class="cen"><b>${s==='f'?'Front':'Back'}</b><div id="m-${s}">${meas(s)}</div>
+   <label class="f">Left and right<input type="range" min="5" max="95" data-k="${s}.lr"></label>
+   <label class="f">Top and bottom<input type="range" min="5" max="95" data-k="${s}.tb"></label><div class="note" id="v-${s}"></div></div>`).join('')}
+  <h3>Corners</h3><div class="r2">${[0,1,2,3].map(i=>`<label class="f">${['Top left','Top right','Bottom left','Bottom right'][i]}${sel('c.'+i,CORNER,d.c[i])}</label>`).join('')}</div>
+  <h3>Edges</h3><div class="r2"><label class="f">Front${sel('ef',EDGE,d.ef)}</label><label class="f">Back${sel('eb',EDGE,d.eb)}</label></div>
+  <h3>Surface</h3><div class="r2"><label class="f">Front${sel('sf',SURF,d.sf)}</label><label class="f">Back${sel('sb',SURF,d.sb)}</label></div>
+  <h3>Defects</h3>${DEF.map(x=>`<label class="ck"><input type="checkbox" data-k="d.${x[0]}"${d.d[x[0]]?' checked':''}>${x[1]}</label>`).join('')}
+  <div class="res"><div class="bg" id="rg"></div><p id="rl"></p></div><div class="bars" id="bars"></div><p class="note" id="risk"></p>
+  <h3>Worth grading?</h3><div class="r2">${money('price','Raw price')}${money('fee','Grading cost')}${money('p9','PSA 9 price')}${money('p10','PSA 10 price')}</div><p class="note" id="ev"></p>
+  <p class="note">An estimate from your own inspection. PSA’s graders make the real call.</p>
+  <div class="actions"><button class="btn" id="save">Save pre-grade</button><button class="btn ghost" id="cancel">Cancel</button><span class="sp"></span>${delBtn()}</div>`;
+  gLive();
+}
+function fromLines(s){const l=draft[s].ln,a=l.iL-l.oL,b=l.oR-l.iR,t=l.iT-l.oT,u=l.oB-l.iB;
+  if(a>0&&b>0)draft[s].lr=Math.min(95,Math.max(5,Math.round(a/(a+b)*100)));
+  if(t>0&&u>0)draft[s].tb=Math.min(95,Math.max(5,Math.round(t/(t+u)*100)))}
+function gLive(){
+  document.querySelectorAll('#panel input[type=range]').forEach(el=>el.value=get(el.dataset.k));
+  ['f','b'].forEach(s=>{const p=draft[s];$('#v-'+s).textContent=`Left/right ${p.lr}/${100-p.lr}, top/bottom ${p.tb}/${100-p.tb}`});
+  const r=calc(draft);
+  $('#rg').textContent='PSA '+r.g;
+  $('#rl').innerHTML=(r.g===10?'Nothing is holding this card back.':'Held back by <b>'+esc(r.lim.join(', '))+'</b>.')+(r.risk.length?' It could land one grade lower.':'');
+  $('#bars').innerHTML=r.parts.map(p=>`<div class="bar${r.lim.includes(p[0])&&r.g<10?' lim':''}"><div>${p[0]}</div><span><i style="width:${p[1]*10}%"></i></span><div>${p[1]}</div></div>`).join('');
+  $('#risk').textContent=r.risk.join(' ');
+  const raw=num(draft.price),val=r.g===10?num(draft.p10):r.g===9?num(draft.p9):raw;
+  if(val==null||raw==null){$('#ev').textContent='Enter the raw price and the PSA 9 and 10 prices to see whether grading pays.';return}
+  const net=val-raw-(num(draft.fee)||0);
+  $('#ev').textContent=`At PSA ${r.g} this card sells for about ${$f(val)} vs ${$f(raw)} raw. After the grading cost you’d be ${net>=0?'up':'down'} ${$f(Math.abs(net))}.`;
+}
+function trackPanel(){
+  const d=draft,single=d.kind===KINDS[0],h=d.hist,nm=encodeURIComponent([d.name,d.set].filter(Boolean).join(' '));
+  $('#panel').innerHTML=`${(d.img||tmp.f||IMG[d.id+'-f'])?`<div style="text-align:center;margin-bottom:12px"><img src="${esc(d.img||tmp.f||IMG[d.id+'-f'])}" alt="" style="height:230px;border-radius:10px;box-shadow:0 8px 24px #0008"></div>`:''}<h2>${d.name?esc(d.name):'New item'}</h2>${num(d.price)!=null?`<div class="big" style="font-size:30px;margin:-6px 0 8px">${$f(d.price)}</div>`:''}
+  <label class="f">Type<select class="in" data-s="1" data-k="kind">${KINDS.map(k=>`<option${k===d.kind?' selected':''}>${k}</option>`).join('')}</select></label>
+  <div class="r2" style="margin-top:10px">${txt('name','Name')}${txt('set','Set')}${money('qty','Quantity')}${money('paid','Paid each')}${money('price','Market price each')}</div>
+  ${d.name?`<p class="note">Check the price: <a href="https://www.tcgplayer.com/search/all/product?q=${nm}" target="_blank" rel="noopener">TCGplayer</a> · <a href="https://www.ebay.com/sch/i.html?_nkw=${nm}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">eBay sold listings</a></p>`:''}
+  ${single?`<div class="r2" style="margin-top:10px">${money('p9','PSA 9 price')}${money('p10','PSA 10 price')}</div>`:''}
+  <h3>Price history</h3><div class="chart">${chart(h.map(x=>[x.d,x.p]))}</div><p class="note">${h.length?h.slice(-6).reverse().map(x=>`${x.d}: ${$f(x.p)}`).join(' · '):'Each time you save a new market price, it’s logged here.'}</p>
+  <div class="actions"><button class="btn" id="save">Save</button><button class="btn ghost" id="cancel">Cancel</button>${single?'<button class="btn ghost" id="togr">Pre-grade this card</button>':''}<span class="sp"></span>${delBtn()}</div>`;
+}
+function exportPanel(){
+  const cl=v=>String(v).replace(/[\t\r\n]+/g,' ');
+  const rows=[['Item','Type','Qty','Paid each','Market each','Value','Gain/loss']];
+  cards.forEach((c,i)=>{const r=i+2;rows.push([cl([c.name,c.set].filter(Boolean).join(' - ')),c.kind,c.qty,c.paid,c.price,`=C${r}*E${r}`,`=C${r}*(E${r}-D${r})`])});
+  ed='export';$('#panel').innerHTML=`<h2>Copy for Excel</h2><p class="note" style="margin-top:0">Copy this, click cell A1 in Excel, and paste. Value and Gain/loss come in as formulas.</p><textarea id="tsv" readonly>${esc(rows.map(r=>r.join('\t')).join('\n'))}</textarea><div class="actions"><button class="btn" id="copy">Copy</button><button class="btn ghost" id="cancel">Close</button></div><p class="note" id="cm"></p>`;
+  $('#scrim').classList.add('on');
+}
+
+/* add by photo or search (Pokémon TCG API: card pictures and TCGplayer market prices) */
+const API='https://api.pokemontcg.io/v2/cards';
+const LASTK='centered-lastprice';
+const lastP=()=>{try{return localStorage.getItem(LASTK)||''}catch(e){return ''}};
+let refreshing=false;
+let findFor='track',found=[],scanFile=null;
+async function apiCards(q,n=12){
+  const r=await fetch(`${API}?q=${encodeURIComponent(q)}&pageSize=${n}&orderBy=-set.releaseDate&select=id,name,number,set,images,tcgplayer,rarity,hp`);
+  if(!r.ok)throw new Error('api '+r.status);
+  return (await r.json()).data||[];
+}
+function pickPrice(c){
+  const p=c.tcgplayer&&c.tcgplayer.prices;if(!p)return '';
+  const order=['holofoil','normal','reverseHolofoil','1stEditionHolofoil','unlimitedHolofoil','1stEditionNormal','unlimitedNormal'];
+  const k=order.find(x=>p[x]&&p[x].market!=null)||Object.keys(p).find(x=>p[x]&&p[x].market!=null);
+  return k?p[k].market:'';
+}
+const safeImg=u=>/^https:\/\/images\.pokemontcg\.io\//.test(u||'')?u:'';
+function findPanel(){
+  ed='find';draft=null;found=[];scanFile=null;
+  $('#panel').innerHTML=`<h2>Add a card</h2>
+  <div class="actions" style="margin-top:0"><button class="btn" id="camon">Take photo (flash off)</button><label class="btn ghost" style="position:relative;cursor:pointer">Upload a photo<input type="file" accept="image/*" id="scan" aria-label="Upload a card photo" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"></label></div>
+  <div id="camwrap" hidden style="margin:12px 0"><video id="cam" autoplay playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div class="actions" style="margin-top:8px"><button class="btn" id="snap">Capture</button><button class="btn ghost" id="camoff">Cancel camera</button></div></div>
+  <div class="r2" style="grid-template-columns:2fr 1fr"><label class="f">Card name<input class="in" id="fq" type="text" placeholder="Umbreon ex"></label><label class="f">Number<input class="in" id="fn" type="text" placeholder="161"></label></div>
+  <div class="actions" style="margin-top:10px"><button class="btn" id="fgo">Search</button><button class="btn ghost" id="fman">Add manually or add sealed</button><button class="btn ghost" id="cancel">Close</button></div>
+  <p class="note" id="fs">Tip: fill the frame with the card, flat, straight-on and in good light. You can also type a name and number like 161/131. Sealed products like ETBs are added manually.</p><div class="list" id="fr" style="margin-top:12px"></div>`;
+  $('#scrim').classList.add('on');
+}
+function showFound(list){
+  $('#fr').innerHTML=list.length?list.map((x,i)=>{const c=x.c;return `<button class="row-i" data-pick="${i}"><div class="th" style="background-image:url('${esc(safeImg(c.images&&c.images.small))}')"></div><div class="mid"><b>${esc(c.name)}</b><small>${esc(c.set.name)} · ${esc(c.number)}/${esc(c.set.printedTotal||'?')}${c.rarity?' · '+esc(c.rarity):''}</small></div><div class="rt"><b>${$f(pickPrice(c))}</b>${i===0&&x.score>=.8?'<span class="chg up">Best match</span>':''}</div></button>`}).join(''):'<p class="empty">No matches. Check the name and number above, or add it manually.</p>';
+}
+/* matching: compare what was read (or typed) with every candidate, so small reading mistakes don't lose the card */
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const n1=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+let scanLines=[],scanHp='',scanCanvas=null;
+function nameScore(cardName,typed){
+  const c=n1(cardName);if(!c)return 0;let best=0,whole=0;
+  [typed,...scanLines].filter(Boolean).map(n1).forEach(t=>{
+    if(!t)return;if(t.includes(c))best=1;
+    for(let i=0;i<=t.length-c.length&&best<1;i++)best=Math.max(best,1-lev(t.slice(i,i+c.length),c)/c.length);
+    const w=1-lev(t,c)/Math.max(t.length,c.length);best=Math.max(best,w);whole=Math.max(whole,w);
+  });
+  return best*.9+whole*.1;   // the whole-text part breaks ties, so "Umbreon ex" beats plain "Umbreon" when you typed "Umbreon ex"
+}
+async function findCards(q){
+  const w=x=>x.replace(/[^\w'-]/g,''),seen=new Map();let failed=false;
+  const run=async x=>{try{(await apiCards(x,20)).forEach(c=>seen.set(c.id,c))}catch(e){failed=true}};
+  const rank=()=>[...seen.values()].map(c=>{
+    const ns=nameScore(c.name,q.name),nm=q.num&&String(c.number).replace(/^0+(?=\d)/,'')===q.num?1:0,tm=q.total&&String(c.set.printedTotal)===q.total?1:0,
+      cm=q.code&&c.set.ptcgoCode===q.code?1:0,hm=q.hp&&String(c.hp)===q.hp?1:0;
+    const wN=(q.name||scanLines.length)?0.6:0,wn=q.num?0.25:0,wt=q.total?0.15:0,wc=q.code?0.3:0,wh=q.hp?0.1:0;
+    return{c,score:(ns*wN+nm*wn+tm*wt+cm*wc+hm*wh)/((wN+wn+wt+wc+wh)||1)}}).sort((a,b)=>b.score-a.score);
+  const qs=[];
+  if(q.num&&q.code)qs.push(`number:${q.num} set.ptcgoCode:${q.code}`);      // set code + number pins one card
+  if(q.num&&q.total)qs.push(`number:${q.num} set.printedTotal:${q.total}`);  // number + set size is nearly as good
+  if(q.name)qs.push(/\s/.test(q.name)?`name:"${q.name}"`:`name:${w(q.name)}*`);
+  for(const x of qs)await run(x);
+  let r=rank();
+  if(!r.length||r[0].score<.85){                                              // reading mistakes: widen with name beginnings
+    const toks=[...new Set([q.name,...scanLines].filter(Boolean).flatMap(l=>l.split(/\s+/)).map(w).filter(t=>t.length>=4).map(t=>t.slice(0,4).toLowerCase()))].slice(0,4);
+    for(const t of toks)await run(`name:${t}*`);
+    if(q.num&&!seen.size)await run(`number:${q.num}`);
+    r=rank();
+  }
+  if(!r.length&&failed)throw new Error('api');
+  return r.slice(0,10);
+}
+async function search(){
+  const n=$('#fq').value.trim().replace(/["\\]/g,''),mm=$('#fn').value.trim().match(/^(?:([A-Za-z]{2,5})\s+)?(\w+)\s*(?:\/\s*(\d+))?/);
+  const code=mm&&mm[1]?mm[1].toUpperCase():'',num=mm?mm[2].replace(/^0+(?=\d)/,''):'',total=mm&&mm[3]?mm[3]:'';
+  if(!n&&!num){$('#fs').textContent='Enter a card name or number.';return}
+  $('#fs').textContent='Searching…';
+  try{
+    const r=await findCards({name:n,num,total,code,hp:scanHp});
+    found=r.map(x=>x.c);showFound(r);
+    if(scanLines.length&&r.length&&r[0].score>=.85)$('#fq').value=r[0].c.name;   // show the card's exact name, not the raw reading
+    $('#fs').textContent=!r.length?'':r[0].score>=.8?'Best match first. Tap the right card.':'Not sure about this one. Tap the matching card, or fix the name above and search again.';
+  }catch(e){$('#fs').textContent='The card database didn’t respond. Try again, or add the card manually.'}
+}
+const loadOCR=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+function prep(bm,y0,y1,inv){
+  const c=document.createElement('canvas'),k=1600/bm.width;
+  c.width=1600;c.height=Math.max(8,Math.round((y1-y0)*bm.height*k));
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,y0*bm.height,bm.width,(y1-y0)*bm.height,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),px=d.data,g=new Uint8Array(px.length/4),h=new Array(256).fill(0);
+  for(let i=0,j=0;i<px.length;i+=4,j++){const v=(px[i]*.299+px[i+1]*.587+px[i+2]*.114)|0;g[j]=v;h[v]++}
+  let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<g.length*.02)lo++;a=0;while(hi>0&&(a+=h[hi])<g.length*.02)hi--;
+  const sp=Math.max(1,hi-lo);
+  for(let i=0,j=0;i<px.length;i+=4,j++){let v=Math.max(0,Math.min(255,(g[j]-lo)*255/sp));if(inv)v=255-v;px[i]=px[i+1]=px[i+2]=v}
+  x.putImageData(d,0,0);return c;
+}
+/* find the card in a photo, straighten it and crop to it (only when it clearly sits on a background with some space around it) */
+function cardCrop(bm){
+  const K=Math.max(bm.width,bm.height)/480,w=Math.round(bm.width/K),h=Math.round(bm.height/K),N=w*h;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const cx0=c.getContext('2d',{willReadFrequently:true});cx0.drawImage(bm,0,0,w,h);
+  const px=cx0.getImageData(0,0,w,h).data,m=Math.max(2,Math.round(w*.03)),edge=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<m||x>=w-m||y<m||y>=h-m){const i=(y*w+x)*4;edge.push([px[i],px[i+1],px[i+2]])}
+  const med=ch=>{const a=edge.map(p=>p[ch]).sort((p,q)=>p-q);return a[a.length>>1]},bg=[med(0),med(1),med(2)];
+  const dist=new Uint8Array(N);
+  for(let i=0;i<N;i++)dist[i]=Math.min(255,((Math.abs(px[i*4]-bg[0])+Math.abs(px[i*4+1]-bg[1])+Math.abs(px[i*4+2]-bg[2]))/3)|0);
+  const fr=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<m||x>=w-m||y<m||y>=h-m)fr.push(dist[y*w+x]);
+  fr.sort((a,b)=>a-b);const thr=Math.max(22,Math.min(60,fr[Math.floor(fr.length*.95)]*1.6+6));   // just above the background's own noise
+  const lab=new Int32Array(N),st=new Int32Array(N);let n=0,bi=0,bs=0;
+  for(let s=0;s<N;s++){
+    if(lab[s]||dist[s]<=thr)continue;n++;let sp=0,cnt=0;st[sp++]=s;lab[s]=n;
+    while(sp){const p=st[--sp];cnt++;const x=p%w,y=(p/w)|0;
+      if(x>0&&!lab[p-1]&&dist[p-1]>thr){lab[p-1]=n;st[sp++]=p-1}
+      if(x<w-1&&!lab[p+1]&&dist[p+1]>thr){lab[p+1]=n;st[sp++]=p+1}
+      if(y>0&&!lab[p-w]&&dist[p-w]>thr){lab[p-w]=n;st[sp++]=p-w}
+      if(y<h-1&&!lab[p+w]&&dist[p+w]>thr){lab[p+w]=n;st[sp++]=p+w}}
+    if(cnt>bs){bs=cnt;bi=n}
+  }
+  if(bs<N*.02)return null;
+  let sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;
+  for(let i=0;i<N;i++)if(lab[i]===bi){const x=i%w,y=(i/w)|0;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if((x1-x0)*(y1-y0)<N*.12)return null;
+  // the card must have clear space around it, otherwise we can't tell the card from its own border
+  if(x0<w*.06||y0<h*.06||w-1-x1<w*.06||h-1-y1<h*.06)return null;
+  const cx=sx/bs,cy=sy/bs;let cxx=0,cyy=0,cxy=0;
+  for(let i=0;i<N;i++)if(lab[i]===bi){const dx=i%w-cx,dy=((i/w)|0)-cy;cxx+=dx*dx;cyy+=dy*dy;cxy+=dx*dy}
+  let phi=Math.PI/2-0.5*Math.atan2(2*cxy,cxx-cyy);while(phi>Math.PI/2)phi-=Math.PI;while(phi<=-Math.PI/2)phi+=Math.PI;
+  const co=Math.cos(phi),si=Math.sin(phi);let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  for(let i=0;i<N;i++)if(lab[i]===bi){const dx=i%w-cx,dy=((i/w)|0)-cy,qx=co*dx-si*dy,qy=si*dx+co*dy;if(qx<mnx)mnx=qx;if(qx>mxx)mxx=qx;if(qy<mny)mny=qy;if(qy>mxy)mxy=qy}
+  const bw=mxx-mnx+1,bh=mxy-mny+1,asp=bh/bw;
+  if(asp<1.25||asp>1.55)return null;                                              // not card-shaped
+  const OW=900,S=OW/(bw*K),out=document.createElement('canvas');out.width=OW;out.height=Math.round(bh*K*S);
+  const o=out.getContext('2d');
+  const cxo=(cx+.5)*K,cyo=(cy+.5)*K;   // pixel centres
+  o.setTransform(S*co,S*si,-S*si,S*co,S*(-co*cxo+si*cyo-K*(mnx-.5)),S*(-si*cxo-co*cyo-K*(mny-.5)));
+  o.drawImage(bm,0,0);return out;
+}
+/* measure the artwork border on a straightened card: scan inward from each edge until the colour leaves the border colour */
+function autoLines(c){
+  const W=Math.min(900,c.width),H=Math.round(W*c.height/c.width),t=document.createElement('canvas');t.width=W;t.height=H;
+  const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  const at=(a,b)=>{const i=(b*W+a)*4;return [d[i],d[i+1],d[i+2]]},df=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+  const side=(dim,along,getp)=>{
+    const hits=[];
+    for(const f of [.3,.4,.5,.6,.7]){
+      const pos=Math.round(along*f);let b=[0,0,0],n=0;
+      for(let k=Math.round(dim*.012);k<=Math.round(dim*.022);k++){const p=getp(k,pos);b[0]+=p[0];b[1]+=p[1];b[2]+=p[2];n++}
+      b=b.map(v=>v/n);
+      for(let k=Math.round(dim*.025);k<dim*.3;k++)if(df(getp(k,pos),b)>80&&df(getp(k+1,pos),b)>80&&df(getp(k+2,pos),b)>80){hits.push(k);break}
+    }
+    if(hits.length<3)return null;hits.sort((a,b)=>a-b);const m=hits[hits.length>>1];
+    return m<dim*.025||m>dim*.2?null:m;
+  };
+  const L=side(W,H,(k,p)=>at(k,p)),R=side(W,H,(k,p)=>at(W-1-k,p)),T=side(H,W,(k,p)=>at(p,k)),B=side(H,W,(k,p)=>at(p,H-1-k));
+  if([L,R,T,B].some(v=>v==null))return null;
+  return{oL:.4,oR:99.6,oT:.3,oB:99.7,iL:L/W*100,iR:100-R/W*100,iT:T/H*100,iB:100-B/H*100};
+}
+function readCard(top,bot,bal){
+  let nt=null;
+  for(const t of [...bot,...top]){const m=t.match(/(\d{1,3})\s*\/\s*(\d{2,3})/);if(m&&+m[2]>=10){nt={num:m[1].replace(/^0+(?=\d)/,''),total:m[2]};break}}
+  let code='';const mc=(bal||[]).join('\n').toUpperCase().match(/\b([A-Z]{2,5})\s*(?:EN|JP|DE|FR|IT|ES)?\s*\d{1,3}\s*\/\s*\d{2,3}/);
+  if(mc&&!/^(EN|JP|DE|FR|IT|ES|HP)$/.test(mc[1]))code=mc[1];
+  const hp=(top.join(' ').match(/HP\s*(\d{2,3})/i)||[])[1]||'';
+  const seen=new Set(),lines=[];
+  top.join('\n').split('\n').forEach(l=>{const t=l.replace(/\bHP\s*\d+/ig,' ').replace(/[^A-Za-z' -]/g,' ').replace(/\s+/g,' ').trim(),k=t.toLowerCase();
+    if(t.replace(/[^A-Za-z]/g,'').length>=3&&!seen.has(k)){seen.add(k);lines.push(t)}});
+  const guess=lines.find(l=>!/^(basic|stage\s*\d|pok[eé]mon|trainer|item|supporter)\b/i.test(l)&&l.length<=28)||lines[0]||'';
+  return{nt,code,hp,lines,name:guess.replace(/^(basic|stage\s*\d)\s+/i,'')};
+}
+function rot180(s){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.translate(c.width,c.height);x.rotate(Math.PI);x.drawImage(s,0,0);return c}
+/* spell-check the name against the full list of Pokémon names, so a misread letter still lands on the right Pokémon */
+let NAMES=null;
+async function loadNames(){
+  if(NAMES)return NAMES;
+  try{const c=JSON.parse(localStorage.getItem('centered-names'));if(Array.isArray(c)&&c.length>500){NAMES=c;return NAMES}}catch(e){}
+  try{
+    const r=await fetch('https://pokeapi.co/api/v2/pokemon-species?limit=3000'),j=await r.json();
+    NAMES=j.results.map(x=>x.name.replace(/-/g,' ')).filter(Boolean);
+    try{localStorage.setItem('centered-names',JSON.stringify(NAMES))}catch(e){}
+  }catch(e){NAMES=[]}
+  return NAMES;
+}
+function correctName(lines,names){
+  const nn=names.map(n=>({n,k:n1(n)})).filter(x=>x.k.length>=3);let best={s:0,k:''};
+  for(const line of lines){
+    if(/evolves|^put\b/i.test(line))continue;                                  // "Evolves from Eevee" is not the card's own name
+    const t=n1(line);
+    for(const x of nn){
+      const L=x.k.length;let sc=t.includes(x.k)?1:0;
+      if(!sc&&L>=5)for(const wl of [L-1,L,L+1])for(let i=0;i<=t.length-wl&&sc<1;i++)sc=Math.max(sc,1-lev(t.slice(i,i+wl),x.k)/L);   // also catches a dropped or extra letter
+      if(sc>best.s||(sc===best.s&&sc>=.8&&L>best.k.length))best={s:sc,n:x.n,k:x.k,line};
+    }
+  }
+  if(best.s<.8)return null;
+  const sfx=(best.line.match(/\b(vmax|vstar|gx|ex|v)\b/i)||[])[1]||'';
+  return best.n.replace(/\b\w/g,c=>c.toUpperCase())+(sfx?' '+(/^ex$/i.test(sfx)?'ex':sfx.toUpperCase()):'');
+}
+/* in-app camera: the flash/torch is explicitly kept off */
+let camStream=null;
+async function openCam(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false});
+    try{await camStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:false}]})}catch(e){}
+    $('#cam').srcObject=camStream;$('#camwrap').hidden=false;
+  }catch(e){$('#fs').textContent='Couldn’t open the camera. Allow camera access, or upload a photo instead.'}
+}
+function stopCam(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+  const b=$('#camwrap');if(b)b.hidden=true;
+}
+function snap(){
+  const v=$('#cam');if(!v||!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(b=>{stopCam();scan(b)},'image/jpeg',.95);
+}
+async function scan(file){
+  if(!file)return;scanFile=file;scanCanvas=null;
+  $('#fs').textContent='Reading the photo… the first scan downloads a text reader and can take a moment.';
+  try{
+    await loadOCR();
+    const bm=await createImageBitmap(file),cv=cardCrop(bm);
+    const wn=await Tesseract.createWorker('eng'),wd=await Tesseract.createWorker('eng'),wa=await Tesseract.createWorker('eng');
+    await wd.setParameters({tessedit_char_whitelist:'0123456789/',tessedit_pageseg_mode:'6'});
+    await wa.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ ',tessedit_pageseg_mode:'6'});
+    const pass=async s=>{
+      const tight=(cv&&s===cv),t=tight?0.16:0.22,b=tight?0.86:0.84,top=[],bot=[],bal=[];
+      for(const inv of [false,true]){top.push((await wn.recognize(prep(s,0,t,inv))).data.text);bot.push((await wd.recognize(prep(s,b,1,inv))).data.text);bal.push((await wa.recognize(prep(s,b,1,inv))).data.text)}
+      return readCard(top,bot,bal);
+    };
+    let src=cv||bm,r=await pass(src);
+    if(!r.name&&!r.nt){const f=rot180(src),r2=await pass(f);if(r2.name||r2.nt){r=r2;src=f}}     // photo was upside down
+    await wn.terminate();await wd.terminate();await wa.terminate();
+    const fixed=correctName(r.lines,await loadNames());
+    scanCanvas=cv?src:null;scanLines=fixed?[fixed,...r.lines]:r.lines;scanHp=r.hp;
+    if(fixed)r.name=fixed;
+    $('#fq').value=r.name;$('#fn').value=r.nt?`${r.code?r.code+' ':''}${r.nt.num}/${r.nt.total}`:'';
+    if(!r.name&&!r.nt){$('#fs').textContent='Couldn’t read that photo. Put the card on a plain surface with a little space around it, flat and well lit, or type the name.';return}
+    await search();
+  }catch(e){$('#fs').textContent='Couldn’t read that photo. Type the name and number instead.'}
+}
+/* use a photo for a card side: find and straighten the card, then measure centering automatically */
+async function usePhoto(s,src){
+  const isCv=typeof HTMLCanvasElement!=='undefined'&&src instanceof HTMLCanvasElement;
+  let cv=src;if(!isCv){try{cv=cardCrop(await createImageBitmap(src))}catch(e){cv=null}}
+  const blobOf=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+  if(cv){
+    const ln=autoLines(cv),b=await blobOf(cv);if(!draft)return;
+    tmpB[s]=b;tmp[s]=URL.createObjectURL(b);draft[s].ln=ln||{...LN};
+    if(ln){fromLines(s);draft[s].note='Measured automatically from the photo. Check the lines and drag any that are off.'}
+    else draft[s].note='Card found, but the artwork border wasn’t clear. Drag the blue lines to the artwork edge.';
+  }else{
+    if(!draft)return;
+    tmpB[s]=src;tmp[s]=URL.createObjectURL(src);draft[s].ln={...LN};
+    draft[s].note='Couldn’t find the card edges automatically. Use a plain surface with a little space around the card, or drag the lines.';
+  }
+  const el=$('#m-'+s);if(el)el.innerHTML=meas(s);if(ed==='grade')gLive();
+}
+async function pickCard(i){
+  const c=found[i];if(!c)return;
+  const it=blank();it.name=c.name;it.set=`${c.set.name} · ${c.number}`;it.img=safeImg(c.images&&c.images.small);it.apiId=c.id;it.price=pickPrice(c);
+  const mode=findFor,cv=scanCanvas,f=scanFile;scanFile=null;scanCanvas=null;
+  open(it,mode);
+  if(cv||f){
+    if(mode==='grade')await usePhoto('f',cv||f);
+    else{const b=cv?await new Promise(r=>cv.toBlob(r,'image/jpeg',.9)):f;if(draft){tmpB.f=b;tmp.f=URL.createObjectURL(b)}}
+  }
+}
+async function refreshPrices(auto){
+  const st=$('#rps')||{},ids=cards.filter(c=>c.apiId).map(c=>c.apiId);
+  if(refreshing)return false;
+  if(!ids.length){st.textContent='Add cards from the card search to get automatic prices.';return false}
+  refreshing=true;st.textContent='Updating…';let n=0;const t=new Date().toISOString().slice(0,10);
+  try{
+    for(let i=0;i<ids.length;i+=20){
+      const r=await apiCards(ids.slice(i,i+20).map(x=>`id:"${x}"`).join(' OR '),20);
+      r.forEach(a=>{const pr=pickPrice(a);if(pr==='')return;cards.filter(c=>c.apiId===a.id).forEach(c=>{
+        const h=c.hist;c.price=pr;
+        if(h.length&&h[h.length-1].d===t)h[h.length-1].p=pr;else if(!h.length||h[h.length-1].p!==pr)h.push({d:t,p:pr});n++})});
+    }
+    persist();try{localStorage.setItem(LASTK,dayKey())}catch(e){}
+    refreshing=false;render();($('#rps')||{}).textContent=`Updated ${n} item${n===1?'':'s'}.`;return true;
+  }catch(e){refreshing=false;st.textContent='The card database didn’t respond. It will try again later.';return false}
+}
+// once a day, whenever the app is open (on load, hourly, and when you come back to the tab)
+async function autoPrices(){
+  if(lastP()===dayKey()||!cards.some(c=>c.apiId))return;
+  await refreshPrices(true);
+}
+/* events */
+const P=$('#panel');
+P.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id==='fq'){scanLines=[];scanHp=''}if(!k||!draft)return;
+  const v=t.type==='checkbox'?t.checked:(t.type==='text'||t.dataset.s)?t.value:t.dataset.m?(t.value===''?'':+t.value):+t.value;
+  put(k,v);if(k==='kind')trackPanel();else if(ed==='grade')gLive()});
+P.addEventListener('change',e=>{if(e.target.id==='scan'){scan(e.target.files[0]);return}const s=e.target.dataset.img;if(!s||!e.target.files[0])return;
+  usePhoto(s,e.target.files[0])});
+P.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='fq'||e.target.id==='fn'))search()});
+let drag=null;
+P.addEventListener('pointerdown',e=>{const el=e.target.closest('.ln');if(!el)return;drag={el,key:el.dataset.ln,s:el.parentNode.dataset.s,box:el.parentNode.getBoundingClientRect()};el.setPointerCapture(e.pointerId);e.preventDefault()});
+P.addEventListener('pointermove',e=>{if(!drag)return;const v=drag.el.classList.contains('v'),b=drag.box;
+  const pc=Math.min(100,Math.max(0,v?(e.clientX-b.left)/b.width*100:(e.clientY-b.top)/b.height*100));
+  draft[drag.s].ln[drag.key]=pc;drag.el.style[v?'left':'top']=pc+'%';fromLines(drag.s);gLive()});
+P.addEventListener('pointerup',()=>{drag=null});
+P.addEventListener('click',e=>{const go=e.target.closest('[data-v]');if(go){close();view=go.dataset.v;render();scrollTo(0,0);return}const id=e.target.id;
+  {const pk=e.target.closest('[data-pick]');if(pk){pickCard(+pk.dataset.pick);return}}
+  if(id==='camon'){openCam();return}
+  if(id==='snap'){snap();return}
+  if(id==='camoff'){stopCam();return}
+  if(id==='fgo'){search();return}
+  if(id==='fman'){close();const c=blank();if(findFor==='track')c.kind=KINDS[1];open(c,findFor);return}
+  if(id==='save'){if(ed==='grade'){if(!canGrade()){upsell('grade');return}draft.graded=true}commit()}
+  else if(id==='cancel')close();
+  else if(id==='togr'){if(!canGrade()){e.target.textContent='Pre-grade needs the $40 plan';return}delArm=false;open(draft,'grade')}
+  else if(id==='copy'){const t=$('#tsv');t.select();const msg='Press Ctrl+C or Cmd+C to copy the selected text.',ok=()=>$('#cm').textContent='Copied. Paste into Excel.',no=()=>{try{document.execCommand('copy')?ok():$('#cm').textContent=msg}catch(x){$('#cm').textContent=msg}};
+    try{navigator.clipboard.writeText(t.value).then(ok,no)}catch(x){no()}}
+  else if(id==='del'){if(!delArm){delArm=true;e.target.textContent='Confirm delete'}else{const i=draft.id;cards=cards.filter(c=>c.id!==i);['f','b'].forEach(s=>{idb('del',i+'-'+s);delete IMG[i+'-'+s]});persist();close();render()}}
+});
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim').classList.contains('on'))close()});
+$('#main').addEventListener('click',e=>{
+  const t=e.target.closest('[data-id]');
+  if(t){open(cards.find(x=>x.id===t.dataset.id),view==='grade'?'grade':'track');return}
+  const rr=e.target.closest('[data-r]');if(rr){range=rr.dataset.r;render();return}
+  const vw=e.target.closest('[data-vw]');if(vw){cview=vw.dataset.vw;render();return}
+  const g=e.target.closest('[data-g]');if(g){gf=g.dataset.g;render();return}
+  const k=e.target.closest('[data-k]');if(k){kf=k.dataset.k;render();return}
+  const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;render();return}
+  if(e.target.id==='xl')exportPanel();else if(e.target.id==='rp')refreshPrices();
+  else if(e.target.id==='first'){findFor='track';findPanel()}else if(e.target.id==='rcb')redeem();else if(e.target.id==='pcreate')createAccount();else if(e.target.id==='psignin')signIn();else if(e.target.id==='psave')saveProfile();else if(e.target.id==='pout')signOut();else if(e.target.id==='pdel'||e.target.id==='pforgot')delProfile(e.target);
+});
+$('#nav').addEventListener('click',e=>{const t=e.target.closest('button');if(t){view=t.dataset.v;pmsg='';pdArm=false;render();scrollTo(0,0)}});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#fab').addEventListener('click',()=>{const g=view==='grade';if(g?!canGrade():left()===0){upsell(g?'grade':'add');return}findFor=g?'grade':'track';findPanel()});
+$('#main').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='si-p')signIn();else if(id==='pp2')profile&&profile.hash?saveProfile():createAccount()});
+$('#main').addEventListener('change',e=>{if(e.target.id==='srt'){csort=e.target.value;render()}});
+render();
+autoPrices();setInterval(autoPrices,36e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoPrices()});
+</script>
+</body>
+</html>
